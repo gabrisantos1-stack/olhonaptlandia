@@ -5,6 +5,11 @@ on:
     - cron: "17 8 * * *"   # todo dia às 05:17 de Brasília
     - cron: "43 17 * * *"  # reforço às 14:43, caso o GitHub pule a rodada da madrugada
   workflow_dispatch:        # permite rodar na mão pelo botão "Run workflow"
+    inputs:
+      aceitar_queda:
+        description: "A Câmara apagou dados de verdade? Marque para publicar mesmo com números menores"
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: ["robo/**", "site/index.html", ".github/workflows/atualizar.yml"]
@@ -32,6 +37,8 @@ jobs:
           python-version: "3.12"
       - name: Coletar dados da Câmara e montar o site
         run: python robo/atualizar.py
+        env:
+          ACEITAR_QUEDA: ${{ inputs.aceitar_queda }}
       - name: Guardar os dados novos no repositório
         run: |
           git config user.name "robo-raio-x"

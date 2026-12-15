@@ -314,17 +314,25 @@ def conferir(D, novo):
     for v in D["v"]:
         if v["P"] + v["A"] + v["F"] == 0:
             erros.append(f"{v['nome']} sem nenhuma sessão registrada")
+    # Rodada manual com "aceitar queda" marcado: a Câmara apagou dados de verdade e a queda é real.
+    aceitar = os.environ.get("ACEITAR_QUEDA", "").lower() == "true"
     if os.path.exists(RESUMO):
         ant = json.load(open(RESUMO))
         for k in ("propostas", "sessoes", "votacoes"):
             if novo[k] < ant[k] * 0.98:
-                erros.append(f"{k} caiu de {ant[k]} para {novo[k]}")
+                msg = f"{k} caiu de {ant[k]} para {novo[k]}"
+                if aceitar:
+                    print("QUEDA ACEITA NA MÃO:", msg, flush=True)
+                else:
+                    erros.append(msg)
     else:
         for k, minimo in (("propostas", 5000), ("sessoes", 50), ("votacoes", 500)):
             if novo[k] < minimo:
                 erros.append(f"{k} = {novo[k]}, abaixo do mínimo {minimo}")
     if erros:
-        sys.exit("COLETA REJEITADA, site mantido como estava:\n - " + "\n - ".join(erros))
+        sys.exit("COLETA REJEITADA, site mantido como estava:\n - " + "\n - ".join(erros) +
+                 "\nSe a Câmara apagou esses dados de verdade, rode na mão: Actions > Atualizar o site >"
+                 " Run workflow, marcando \"aceitar queda\".")
 
 
 if __name__ == "__main__":
