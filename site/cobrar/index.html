@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kit COBRAR · Radar PTlândia</title>
+<meta name="description" content="A pergunta que nenhum dos 19 vereadores de Hortolândia fez sobre o contrato da saúde. Pedido pronto para mandar à Prefeitura.">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --tinta:#111827; --mudo:#4b5563; --verm:#e53935; --amar:#ffd21f; --fundo:#f5f6f8; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Public Sans',system-ui,sans-serif; color:var(--tinta); background:#fff; line-height:1.5; }
+  main { max-width:680px; margin:0 auto; padding:28px 20px 64px; }
+  .logo { display:block; width:220px; margin-bottom:22px; }
+  .tag { display:inline-block; background:var(--amar); font:700 13px/1 'Public Sans'; letter-spacing:.08em; text-transform:uppercase; padding:8px 10px; }
+  h1 { font:800 34px/1.05 'Bricolage Grotesque',sans-serif; letter-spacing:-.02em; margin:14px 0 12px; }
+  h2 { font:800 22px/1.15 'Bricolage Grotesque',sans-serif; margin:34px 0 10px; display:flex; gap:10px; align-items:baseline; }
+  h2 span { flex:0 0 auto; width:30px; height:30px; border-radius:50%; background:var(--tinta); color:#fff; font:700 16px/30px 'Public Sans'; text-align:center; }
+  p { color:var(--mudo); margin:8px 0; }
+  .pedido { width:100%; min-height:420px; border:2px solid var(--tinta); border-radius:14px; padding:16px; font:400 15px/1.5 'Public Sans'; color:var(--tinta); background:var(--fundo); resize:vertical; }
+  .bt { display:inline-flex; align-items:center; gap:8px; margin:12px 10px 0 0; padding:14px 18px; border-radius:12px; border:0; background:var(--tinta); color:#fff; font:700 16px/1 'Public Sans'; text-decoration:none; cursor:pointer; }
+  .bt.sec { background:#fff; color:var(--tinta); box-shadow:0 0 0 2px var(--tinta) inset; }
+  .ok { color:#15803d; font-weight:700; margin-left:4px; display:none; }
+  .doc { display:block; padding:14px 16px; border-radius:12px; background:var(--fundo); margin:10px 0; color:var(--tinta); text-decoration:none; }
+  .doc b { display:block; font-weight:700; }
+  .doc small { color:var(--mudo); }
+  .aviso { font-size:14px; border-left:4px solid var(--amar); padding:6px 0 6px 12px; margin-top:28px; }
+</style>
+</head><body><main>
+<a href="../"><img class="logo" src="../logo.png" alt="Radar PTlândia"></a>
+<span class="tag">Kit COBRAR</span>
+<h1>A pergunta que nenhum dos 19 vereadores fez</h1>
+<p>A Prefeitura renovou por R$ 186 milhões o contrato da saúde com a BHCL. Em 2023, ela calculou o plantão médico em R$ 1.260 e aceitou pagar R$ 1.770,72. Quanto chega ao médico, ninguém perguntou. Agora pergunta você.</p>
+
+<h2><span>1</span>Copie o pedido</h2>
+<p>Preencha o seu nome no fim. Pela Lei de Acesso à Informação, a Prefeitura tem 20 dias para responder.</p>
+<textarea class="pedido" id="pedido" spellcheck="false">Ao Serviço de Informação ao Cidadão da Prefeitura Municipal de Hortolândia
+
+Assunto: Pedido de acesso à informação · Contrato de Gestão nº 627/2022 (Beneficência Hospitalar de Cesário Lange · BHCL)
+
+Com base na Lei nº 12.527/2011 (Lei de Acesso à Informação), solicito, referente ao Contrato de Gestão nº 627/2022 firmado com a Beneficência Hospitalar de Cesário Lange (BHCL), seus termos aditivos e a renovação de novembro de 2026:
+
+1. O valor efetivamente pago a cada médico plantonista, por plantão e por especialidade, de janeiro de 2025 até a data desta resposta, seja pela BHCL, seja por empresa subcontratada.
+
+2. A relação das empresas contratadas pela BHCL para fornecer médicos, com CNPJ e o valor pago a cada uma, ano a ano, desde dezembro de 2022.
+
+3. Os relatórios da Comissão de Avaliação e Acompanhamento do contrato de 2024, 2025 e 2026, com as metas pactuadas e as metas cumpridas.
+
+4. O parecer técnico que justificou o "reembolso de déficit financeiro" previsto no Termo Aditivo nº 149/2026.
+
+5. A planilha de custos e o parecer que fundamentaram a renovação de novembro de 2026.
+
+Peço que as informações sejam enviadas em formato digital, conforme o art. 11 da Lei nº 12.527/2011.
+
+Nome:
+E-mail:
+Hortolândia, ___/___/______</textarea>
+<button class="bt" id="copiar" type="button">Copiar o pedido</button><span class="ok" id="ok">Copiado</span>
+
+<h2><span>2</span>Mande para a Prefeitura</h2>
+<p id="canal">Envie pelo canal oficial do Serviço de Informação ao Cidadão (SIC) da Prefeitura de Hortolândia. Guarde o número do protocolo.</p>
+<a class="bt sec" id="mailto" href="#" style="display:none">Abrir no meu e-mail</a>
+
+<h2><span>3</span>Cobre o vereador do seu bairro</h2>
+<p>No Radar, digite o seu bairro, veja quem pediu o quê e aperte <b>Cobrar</b> no vereador.</p>
+<a class="bt sec" href="../">Abrir o Radar PTlândia</a>
+
+<h2><span>4</span>Os 3 documentos do caso</h2>
+<a class="doc" href="https://www.mpc.sp.gov.br/sites/mpcsp/files/noticias/2023%20Contrato%20Gest%C3%A3o%20Hortol%C3%A2ndia%20x%20Benef%20Cesaio%20Lange.pdf"><b>Parecer do Ministério Público de Contas (jan/2025)</b><small>Pede a reprovação das contas de 2023 do contrato · TC-007449.989.23-5</small></a>
+<a class="doc" href="https://api.publicacoesmunicipais.com.br/api/v2/acts/hortolandia/2750?token=null"><b>Diário Oficial de Hortolândia nº 2750 (30/04/2026)</b><small>Termo Aditivo nº 149/2026: R$ 19 milhões, com "reembolso de déficit financeiro"</small></a>
+<a class="doc" href="https://www.tce.sp.gov.br/sites/default/files/noticias/20260210_SegundaCamara.pdf"><b>Tribunal de Contas do Estado (fev/2026)</b><small>Julgamento da contratação: contrato de gestão de R$ 137.994.747,96</small></a>
+
+<p class="aviso">O Tribunal de Contas aprovou a contratação em fevereiro de 2026. O que o MP de Contas apontou está na execução do contrato. A Polícia Federal pediu os documentos em dezembro de 2026 e, até agora, ninguém foi acusado.</p>
+</main>
+<script>
+  // e-mail oficial do SIC da Prefeitura: liga o botão "Abrir no meu e-mail"
+  const SIC_EMAIL = 'sic@hortolandia.sp.gov.br';
+  const t = document.getElementById('pedido');
+  document.getElementById('copiar').onclick = async () => {
+    try { await navigator.clipboard.writeText(t.value); } catch (e) { t.select(); document.execCommand('copy'); }
+    const ok = document.getElementById('ok'); ok.style.display = 'inline'; setTimeout(() => ok.style.display = 'none', 2500);
+  };
+  if (SIC_EMAIL) {
+    const m = document.getElementById('mailto'); m.style.display = 'inline-flex';
+    m.href = 'mailto:' + SIC_EMAIL + '?subject=' + encodeURIComponent('Pedido de acesso à informação · Contrato de Gestão 627/2022 (BHCL)') + '&body=' + encodeURIComponent(t.value);
+  }
+</script>
+</body></html>
