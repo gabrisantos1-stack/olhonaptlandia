@@ -1,0 +1,22 @@
+name: Teste do robô novo
+on:
+  push:
+    branches: [teste-brejo]
+    paths: ["robo/**", "cidade.json", ".github/workflows/teste.yml"]
+permissions:
+  contents: write
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet pillow
+      - run: python robo/atualizar.py
+      - run: |
+          git config user.name "robo-radar"
+          git config user.email "robo-radar@users.noreply.github.com"
+          git add site && git commit -m "Dados do teste" && git push
