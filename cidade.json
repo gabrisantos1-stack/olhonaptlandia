@@ -1,13 +1,10 @@
 {
-  "nome_do_site": "PT no Brejo",
-  "frase": "O raio-X da Câmara de Brejo do Piauí.",
-  "cidade": "Brejo do Piauí",
-  "uf": "PI",
-  "endereco_do_sistema": "https://sapl.brejodopiaui.pi.leg.br",
-  "endereco_do_site": "https://ptnobrejo.org",
-  "responsavel": "Gabriel Damasceno",
-  "salario_mensal": 0,
-  "lei_do_salario": "",
-  "link_da_lei": "",
-  "apelidos": {}
+  "nome_do_site": "Radar Glória",
+  "frase": "O raio-X da Câmara de Glória.",
+  "cidade": "Glória",
+  "uf": "BA",
+  "endereco_do_sistema": "https://sapl.gloria.ba.leg.br",
+  "endereco_do_site": "",
+  "responsavel": "Teste",
+  "salario_mensal": 0
 }

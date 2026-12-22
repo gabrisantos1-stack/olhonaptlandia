@@ -15,6 +15,9 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(RAIZ, "site")
 CFG = json.load(open(os.path.join(RAIZ, "cidade.json"), encoding="utf-8"))
 BASE = CFG["endereco_do_sistema"].rstrip("/")
+if not CFG.get("endereco_do_site"):  # sem domínio próprio: usa o endereço gratuito do GitHub
+    _dono, _, _repo = os.environ.get("GITHUB_REPOSITORY", "/").partition("/")
+    CFG["endereco_do_site"] = f"https://{_dono}.github.io/{_repo}/" if _repo else BASE
 UA = f"Mozilla/5.0 (compatible; RadarCidadao/1.0; projeto civico; +{CFG['endereco_do_site']})"
 AGORA = datetime.datetime.now(ZoneInfo("America/Sao_Paulo"))
 HOJE = AGORA.date().isoformat()
@@ -32,11 +35,12 @@ def pausa_pedida():
         return 1
 
 
-PAUSA, ULTIMA = None, 0.0
+PAUSA, ULTIMA, LEITURAS, INICIO = None, 0.0, 0, time.time()
 
 
 def abrir(url, tries=4):
-    global PAUSA, ULTIMA
+    global PAUSA, ULTIMA, LEITURAS
+    LEITURAS += 1
     if PAUSA is None:
         PAUSA = pausa_pedida()
         print(f"  intervalo entre leituras: {PAUSA}s", flush=True)
@@ -75,6 +79,21 @@ def tudo(caminho, **filtros):
     return unicos
 
 
+def recentes(caminho, serve):
+    """Lê do mais novo para o mais antigo e para quando só vier dado de mandatos passados."""
+    out, pg, vazias = {}, 1, 0
+    while True:
+        d = json.loads(abrir(f"{BASE}/api/{caminho}/?o=-id&page_size=100&page={pg}"))
+        bons = [x for x in d["results"] if serve(x)]
+        out.update({x["id"]: x for x in bons})
+        vazias = 0 if bons else vazias + 1
+        if not d["pagination"]["next_page"] or vazias == 2:
+            break
+        pg += 1
+    print(f"  {caminho}: {len(out)} deste mandato ({pg} de {d['pagination']['total_pages']} páginas)", flush=True)
+    return list(out.values())
+
+
 def coletar():
     legs = tudo("parlamentares/legislatura")
     atual = [l for l in legs if l["data_inicio"] <= HOJE <= l["data_fim"]]
@@ -86,12 +105,14 @@ def coletar():
     c = dict(leg=leg, mand=tudo("parlamentares/mandato", legislatura=leg["id"]),
              parl=tudo("parlamentares/parlamentar"), fil=tudo("parlamentares/filiacao"),
              part=tudo("parlamentares/partido"), sess=tudo("sessao/sessaoplenaria", legislatura=leg["id"]),
-             pres=tudo("sessao/sessaoplenariapresenca"), just=tudo("sessao/justificativaausencia"),
+             just=tudo("sessao/justificativaausencia"),
              tipos=tudo("materia/tipomaterialegislativa"), autores=tudo("base/autor"),
-             tipoautor=tudo("base/tipoautor"), regs=tudo("sessao/registrovotacao"),
-             votos=tudo("sessao/votoparlamentar"), mesa=tudo("parlamentares/composicaomesa"),
+             tipoautor=tudo("base/tipoautor"), regs=tudo("sessao/registrovotacao", data_hora__gte=ini),
+             votos=tudo("sessao/votoparlamentar", data_hora__gte=ini), mesa=tudo("parlamentares/composicaomesa"),
              mesas=tudo("parlamentares/mesadiretora"), cargos=tudo("parlamentares/cargomesa"),
              mats=[m for a in anos for m in tudo("materia/materialegislativa", ano=a)])
+    ids = {s["id"] for s in c["sess"]}
+    c["pres"] = recentes("sessao/sessaoplenariapresenca", lambda x: x["sessao_plenaria"] in ids)
     c["sess"] = [s for s in c["sess"] if s["legislatura"] == leg["id"]]
     c["mand"] = [m for m in c["mand"] if m["legislatura"] == leg["id"]]
     c["mats"] = [m for m in c["mats"] if ini <= m["data_apresentacao"] <= HOJE]
@@ -110,7 +131,7 @@ PERGUNTA = re.compile(r"informac|esclarec|convoc|convid|prestac|copia d|explicac
 
 def grupo(tipo, ementa):
     """b = pedido de melhoria, c = cobrança, h = homenagem, l = proposta de lei, o = outros."""
-    e, tp = nm(ementa), nm(tipo)
+    e, tp = " ".join(nm(ementa).split()), nm(tipo)
     if tp.startswith("mocao"):
         return "c" if "apelo" in e else "h" if HOM_M.search(e) or HOM_T.search(e) or "mocao de" not in e else "o"
     if tp.startswith("requerimento"):  # em muitas câmaras o requerimento também serve para pedir obra
@@ -133,7 +154,8 @@ ALIAS = {"jd": "Jardim", "jd.": "Jardim", "pq": "Parque", "pq.": "Parque", "res.
 # Assunto de cada proposta, pelas palavras do texto oficial (a primeira regra que casar vale).
 ASSUNTOS = [
     ("luz", r"iluminac|lampada|luminaria|poste|\bled\b"),
-    ("asf", r"tapa[- ]buraco|buraco|asfalt|recape|pavimenta"),
+    ("tra", r"quebra[- ]?mola|redutor de velocidade"),
+    ("asf", r"estrada|calcamento|passagem molhada|tapa[- ]buraco|buraco|asfalt|recape|pavimenta"),
     ("tra", r"sinalizac|lombada|transito|semaforo|faixa de pedestre|redutor|rotatoria|estacionamento|placa"),
     ("agu", r"esgoto|vazamento|drenagem|alagamento|enchente|agua|bueiro|boca de lobo|galeria pluvial"),
     ("lim", r"rocag|limpeza|capina|poda|mato|entulho|cata[- ]bagulho|arvore|descarte"),
@@ -184,7 +206,8 @@ def titulo(s):
 
 
 def lugar(mt):
-    return (ALIAS.get(mt.group(1).lower(), mt.group(1).capitalize()) + " " + titulo(mt.group(2))).strip()
+    """Nome do bairro ou povoado, sem o que vem grudado depois dele."""
+    return (ALIAS.get(mt.group(1).lower(), mt.group(1).capitalize()) + " " + re.sub(r"(?i)\s+zona (rural|urbana).*$", "", titulo(mt.group(2)))).strip()
 
 
 def foto(p):
@@ -266,7 +289,7 @@ def montar(c):
                                  u=f"{BASE}/materia/{m['id']}", v="nao" if x == "Não" else "abstencao", a=""))
         naos.sort(key=lambda x: x["d"], reverse=True)
         nome = titulo(p["nome_parlamentar"])
-        V.append(dict(id=str(pid), nome=titulo(p["nome_completo"]), ap=CFG["apelidos"].get(nome, nome),
+        V.append(dict(id=str(pid), nome=titulo(p["nome_completo"]), ap=CFG.get("apelidos", {}).get(nome, nome),
                       part=sigla.get(fs[-1]["partido"], "?") if fs else "?", votos=ps[0][2]["votos_recebidos"] or 0,
                       ini=min(a for a, _, _ in ps), mesa=mesa.get(pid, ""), P=fr["P"], A=fr["A"], F=fr["F"],
                       email=(p.get("email") or "").strip(), tel=(p.get("telefone") or "").strip(), whats="",
@@ -317,13 +340,13 @@ def montar(c):
     minimo = 8 if len(L) > 3000 else 3 if len(L) > 300 else 1
     top = [(disp[k], n) for k, n in bc.most_common(200) if n >= minimo]
 
-    pub = {k: CFG[k] for k in ("nome_do_site", "frase", "cidade", "uf", "endereco_do_site", "responsavel")}
+    pub = {k: CFG.get(k, "") for k in ("nome_do_site", "frase", "cidade", "uf", "endereco_do_site", "responsavel", "satira")}
     D = dict(cfg={**pub, "base": BASE}, ger=HOJE, gerh=AGORA.isoformat(timespec="minutes"), posse=ini, rep=rep_[:300],
              ult=valid[-1]["data_inicio"] if valid else "", sess=[dict(d=s["data_inicio"]) for s in valid],
-             semreg=[dict(d=s["data_inicio"]) for s in semreg], nvot=len(vot), unan=unan, v=V, fora=dict(fora),
+             semreg=[dict(d=s["data_inicio"]) for s in semreg], semjust=not just, nvot=len(vot), unan=unan, v=V, fora=dict(fora),
              items=[[it["i"], it["t"], it["e"], it["d"], it["c"], it["r"], it["a"], it["m"], it["th"]] for it in L],
              catot=dict(collections.Counter(it["c"] for it in L)), bairros=[b for b, _ in top], bairrosn=[n for _, n in top],
-             sal=dict(v=CFG["salario_mensal"], lei=CFG["lei_do_salario"], u=CFG["link_da_lei"]))
+             sal=dict(v=CFG.get("salario_mensal") or 0, lei=CFG.get("lei_do_salario", ""), u=CFG.get("link_da_lei", ""), obs=CFG.get("obs_salario", "")))
     resumo = dict(data=HOJE, vereadores=len(V), propostas=len(L), sessoes=len(valid), votacoes=len(vot), ultima_sessao=D["ult"])
     return D, resumo
 
@@ -362,6 +385,7 @@ if __name__ == "__main__":
     D, resumo = montar(coletar())
     print(resumo)
     nota(resumo)
+    print(f"Tempo de coleta: {round((time.time() - INICIO) / 60)} min, {LEITURAS} leituras", flush=True)
     if "--testar" not in sys.argv:
         conferir(D, resumo)
         os.makedirs(SITE, exist_ok=True)
